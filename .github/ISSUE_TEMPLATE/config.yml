@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Reportar una vulnerabilidad
+    url: https://github.com/SuricatoAviones/spentz-trackr/security/policy
+    about: No abras un issue público para fallos de seguridad.
+  - name: Preguntas y discusiones
+    url: https://github.com/SuricatoAviones/spentz-trackr/discussions
+    about: Para dudas de instalación, ideas abiertas o mostrar tu instancia.

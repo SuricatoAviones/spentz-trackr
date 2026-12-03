@@ -1,0 +1,48 @@
+name: Mejora
+description: Propón una funcionalidad o una mejora concreta
+title: "[Mejora]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema o necesidad
+      description: ¿Qué dolor resuelve? Evita empezar por la solución.
+      placeholder: Cuando registro un gasto mixto...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta
+      description: Cómo te gustaría que funcionara.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
+      description: Opcional. ¿Hay otra forma de resolverlo?
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - Gastos / ingresos
+        - Reportes / dashboard
+        - Tarjetas / recurrentes / metas
+        - API REST
+        - Asistente de IA
+        - Panel de administración
+        - Despliegue / infraestructura
+        - Documentación
+        - Otra
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: He buscado una propuesta similar en issues y discusiones.
+          required: true
