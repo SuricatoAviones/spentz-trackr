@@ -35,7 +35,7 @@
         "prettier": "^3.4.2",
         "prettier-plugin-tailwindcss": "^0.6.11",
         "typescript-eslint": "^8.23.0",
-        "vitest": "^5.0.0"
+        "vitest": "^5.1.2"
     },
     "dependencies": {
         "@inertiajs/react": "^3.0.0",
