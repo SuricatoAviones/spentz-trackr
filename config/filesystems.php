@@ -53,14 +53,34 @@ return [
          * las rutas `{expenses,incomes}.receipts.show`, que comprueban la
          * política del gasto/ingreso dueño del fichero. No añadir 'url' ni
          * 'serve' a este disco: reintroduciría el acceso sin autorización.
+         *
+         * En local el disco es `storage/app/private`. Para desplegar en
+         * Laravel Cloud o Dokploy se puede usar un bucket S3-compatible
+         * (Cloudflare R2, MinIO, AWS...) con RECEIPTS_DISK_DRIVER=s3.
+         * Laravel Cloud, además, sobrescribe este disco si el bucket usa
+         * `receipts` como disk name, así que allí no hace falta activar el driver.
          */
-        'receipts' => [
-            'driver' => 'local',
-            'root' => storage_path('app/private'),
-            'visibility' => 'private',
-            'throw' => false,
-            'report' => false,
-        ],
+        'receipts' => env('RECEIPTS_DISK_DRIVER', 'local') === 's3'
+            ? [
+                'driver' => 's3',
+                'key' => env('AWS_ACCESS_KEY_ID'),
+                'secret' => env('AWS_SECRET_ACCESS_KEY'),
+                'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
+                'bucket' => env('AWS_BUCKET'),
+                'endpoint' => env('AWS_ENDPOINT') ?: env('AWS_ENDPOINT_URL') ?: null,
+                'root' => env('RECEIPTS_S3_ROOT', ''),
+                'use_path_style_endpoint' => (bool) env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+                'visibility' => 'private',
+                'throw' => false,
+                'report' => false,
+            ]
+            : [
+                'driver' => 'local',
+                'root' => storage_path('app/private'),
+                'visibility' => 'private',
+                'throw' => false,
+                'report' => false,
+            ],
 
         's3' => [
             'driver' => 's3',
@@ -69,7 +89,7 @@ return [
             'region' => env('AWS_DEFAULT_REGION'),
             'bucket' => env('AWS_BUCKET'),
             'url' => env('AWS_URL'),
-            'endpoint' => env('AWS_ENDPOINT'),
+            'endpoint' => env('AWS_ENDPOINT') ?: env('AWS_ENDPOINT_URL') ?: null,
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'throw' => false,
             'report' => false,

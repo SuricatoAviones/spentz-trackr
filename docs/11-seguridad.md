@@ -26,8 +26,9 @@ de confianza. Dos consecuencias reales, ambas verificadas antes de arreglarlas:
 nombre; `trustHosts` está fijado al host de `APP_URL`; y en producción
 `URL::useOrigin(APP_URL)` clava la raíz de todas las URLs generadas.
 
-> **Al desplegar detrás de un proxy hay que rellenar `TRUSTED_PROXIES`** con su red (en
-> docker compose, `172.16.0.0/12`). Si se deja vacío estando detrás de Traefik/nginx,
+> **En Dokploy/Traefik hay que rellenar `TRUSTED_PROXIES`** con su red
+> (`172.16.0.0/12`). **En Laravel Cloud déjalo vacío**: la plataforma confía en su proxy
+> automáticamente y el framework lo detecta. Si se deja vacío detrás de Traefik/nginx,
 > `$request->ip()` será siempre la del proxy y **todos los usuarios compartirán el mismo
 > cupo de intentos de login**. Falla cerrado, no abierto, pero conviene ajustarlo.
 
@@ -40,8 +41,9 @@ través del symlink `public/storage`, **fuera del middleware de Laravel**: cualq
 la URL veía la factura de cualquier usuario. La única protección era que el nombre del
 fichero fuese un hash aleatorio, o sea, seguridad por oscuridad.
 
-**Ahora:** disco `receipts` (privado, `storage/app/private`), un único punto de acceso en
-`App\Support\ReceiptStorage`, y dos rutas con política:
+**Ahora:** disco `receipts` privado (local en `storage/app/private` o S3-compatible en
+producción), un único punto de acceso en `App\Support\ReceiptStorage`, y dos rutas con
+política:
 
 | Ruta | Comprobación |
 |---|---|
@@ -52,9 +54,13 @@ Los presenters publican esa ruta en vez de `Storage::url()`. La migración
 `2026_09_13_120000_move_receipts_to_private_disk` mueve los ficheros de instalaciones ya
 desplegadas (comprueba el tamaño antes de borrar el original).
 
+En producción el disco apunta a un **bucket privado**: `RECEIPTS_DISK_DRIVER=s3` en
+Dokploy/MinIO/R2/AWS; en Laravel Cloud, un bucket con disk name `receipts` que el framework
+sobrescribe. El bucket nunca debe ser público.
+
 **No añadir `url` ni `serve` al disco `receipts`**: reintroduce el agujero.
 
-Tests: `tests/Feature/ReceiptAccessTest.php`.
+Tests: `tests/Feature/ReceiptAccessTest.php` y `tests/Feature/ReceiptStorageConfigTest.php`.
 
 ## 3. Borrado de cuenta
 

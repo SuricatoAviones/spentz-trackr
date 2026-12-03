@@ -21,7 +21,7 @@ Con esto se puede reproducir y arreglar rápido:
 - Qué falla y qué consigue alguien aprovechándolo.
 - Pasos para reproducirlo (una petición `curl` vale más que un párrafo).
 - Versión afectada (`config/app.php` o el pie del panel de sistema) y cómo está desplegada:
-  Docker, cPanel, VPS.
+  Laravel Cloud o Dokploy.
 - Si hay proxy inverso delante y qué valor tiene `TRUSTED_PROXIES`.
 
 No hace falta que sea un informe formal. Una descripción clara basta.

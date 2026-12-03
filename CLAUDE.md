@@ -37,8 +37,8 @@ npm run types:check                       # tsc --noEmit
 composer run types:check                  # phpstan (larastan) level 7
 composer run ci:check                     # full gate: eslint + prettier + tsc + phpstan + pint + phpunit
 
-# Deploy / admin (see docs/06-despliegue-cpanel.md, docs/09-despliegue-dokploy.md)
-php artisan app:update     # git pull + deps + migrate + cache clear
+# Deploy / admin (see docs/06-despliegue-laravel-cloud.md, docs/09-despliegue-dokploy.md)
+# Laravel Cloud y Dokploy despliegan desde Git; no uses `app:update` en producción.
 php artisan admin:create   # reads ADMIN_NAME/EMAIL/PASSWORD from .env; RESETS the password every run
 ```
 
@@ -70,7 +70,7 @@ Tests run on in-memory SQLite with `SESSION_DRIVER=array` / `QUEUE_CONNECTION=sy
 
 **Tracking features toggle:** `EnsureTrackingFeature:<feature>` middleware gates optional modules (incomes, expenses, savings goals, recurring payments) per user preference.
 
-**No installer (ADR-008):** there is no `/install` wizard, no `app:install`, and no `EnsureInstalled` middleware — do not reintroduce them. The app is configured by a hand-written `.env` and **will not boot without `APP_KEY`**. Deploy = `key:generate` → `migrate --force` → `admin:create` → `storage:link`. On Docker, `docker/entrypoint.d/98-spentz-key.sh` generates/persists `APP_KEY` in `storage/app.key` (in the volume) and materialises a minimal `.env`, and `99-spentz-migrate.sh` runs `migrate --force` + `optimize` on every boot. `admin:create` is deliberately **not** in the entrypoint: it rewrites the password from `ADMIN_PASSWORD` on every run.
+**No installer (ADR-008):** there is no `/install` wizard, no `app:install`, and no `EnsureInstalled` middleware — do not reintroduce them. The app is configured by environment variables and **will not boot without `APP_KEY`**. Laravel Cloud injects `APP_KEY`/`APP_URL`; on Dokploy, `docker/entrypoint.d/98-spentz-key.sh` generates/persists `APP_KEY` in `storage/app.key` (in the volume) and materialises a minimal `.env`, and `99-spentz-migrate.sh` runs `migrate --force` + `optimize` on every boot. Deploy = `migrate --force` → `admin:create`; receipts go to a private S3-compatible bucket (`RECEIPTS_DISK_DRIVER=s3`, or the `receipts` bucket on Laravel Cloud). `storage:link` is not needed. `admin:create` is deliberately **not** in the entrypoint: it rewrites the password from `ADMIN_PASSWORD` on every run.
 
 **Middleware order:** `SetLocale` + `HandleInertiaRequests` + `EnsureUserNotSuspended` are appended to the `web` group (so suspension check runs before route middleware, including `admin`).
 

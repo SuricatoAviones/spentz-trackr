@@ -29,11 +29,12 @@ En gastos en Bs la comisión (pago móvil o transferencia) se cobra con la regla
 ## Sin instalador: la app se configura por .env (ADR-008)
 No existe wizard `/install`, ni `InstallController`, ni `App\Services\Installer`, ni el
 middleware `EnsureInstalled`, ni el comando `app:install` — se eliminaron a propósito y no
-deben reintroducirse. La app **no arranca sin `APP_KEY`**: el despliegue es el flujo
-estándar de Laravel (`.env` a mano → `key:generate` → `migrate --force` → `admin:create` →
-`storage:link`). En Docker lo cubren `docker/entrypoint.d/98-spentz-key.sh` (genera y
-persiste la clave en `storage/app.key`, dentro del volumen) y `99-spentz-migrate.sh`
-(migra + `optimize` en cada arranque). `admin:create` NO va en el entrypoint: reescribe la
+deben reintroducirse. La app **no arranca sin `APP_KEY`**: Laravel Cloud lo inyecta; en
+Dokploy lo cubren `docker/entrypoint.d/98-spentz-key.sh` (genera y persiste la clave en
+`storage/app.key`, dentro del volumen) y `99-spentz-migrate.sh` (migra + `optimize` en cada
+arranque). El despliegue es `migrate --force` → `admin:create`; los comprobantes van a un
+bucket S3-compatible (`RECEIPTS_DISK_DRIVER=s3` o el bucket `receipts` de Cloud).
+`storage:link` no es necesario. `admin:create` NO va en el entrypoint: reescribe la
 contraseña con `ADMIN_PASSWORD` en cada ejecución.
 
 ## Las páginas Inertia consumen el Presenter, nunca el modelo Eloquent crudo

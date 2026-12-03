@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Schema;
  * Ajustes de instancia que un admin puede cambiar en caliente.
  *
  * No van en `.env` porque eso exige acceso al servidor y reiniciar: el
- * despliegue típico de esta app es cPanel o Docker, donde el fichero no siempre
- * está a mano. El `.env` sigue mandando el **valor por defecto**
+ * despliegue típico de esta app es Laravel Cloud o Dokploy, donde el fichero no
+ * siempre está a mano. El `.env` sigue mandando el **valor por defecto**
  * (`config/features.php`); esta tabla lo sobreescribe cuando alguien lo toca
  * desde el panel.
  */

@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * Punto único para los comprobantes. Antes vivían en el disco `public`, que se
  * sirve directo desde `public/storage` sin pasar por el middleware de Laravel:
  * cualquiera con la URL veía las facturas de cualquier usuario. Ahora viven en
- * un disco privado y solo salen por rutas autorizadas.
+ * un disco privado (local o S3-compatible) y solo salen por rutas autorizadas.
  */
 final class ReceiptStorage
 {

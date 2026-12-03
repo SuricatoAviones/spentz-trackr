@@ -6,6 +6,12 @@
 
 Pensado para Venezuela, donde conviven tres monedas y la tasa de cambio se mueve todos los días.
 
+[![Tests](https://github.com/SuricatoAviones/spentz-trackr/actions/workflows/tests.yml/badge.svg)](https://github.com/SuricatoAviones/spentz-trackr/actions/workflows/tests.yml)
+[![Latest release](https://img.shields.io/github/v/release/SuricatoAviones/spentz-trackr?display_name=tag&sort=semver)](https://github.com/SuricatoAviones/spentz-trackr/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![PHP 8.4+](https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
+[![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/)
+
 </div>
 
 ---
@@ -59,45 +65,42 @@ Alrededor de esa idea:
 
 ## Instalación
 
-Spentz Trackr **no tiene instalador**: se configura con un `.env`, como cualquier proyecto
-Laravel. Soporta SQLite, MySQL y PostgreSQL.
+Spentz Trackr **no tiene instalador**: se configura con variables de entorno, como cualquier
+proyecto Laravel. Para producción solo se soportan dos destinos: **Laravel Cloud** y
+**Dokploy**. SQLite queda para desarrollo y tests; en producción usa MySQL 8 o PostgreSQL.
+Los comprobantes van a un bucket S3-compatible: Object Storage (R2) en Laravel Cloud, o
+MinIO/S3/R2 en Dokploy.
 
-### 1 · Docker Compose — la vía más rápida
+### 1 · Laravel Cloud
 
-```bash
-git clone https://github.com/SuricatoAviones/spentz-trackr.git
-cd spentz-trackr
-cp .env.docker .env         # ajusta DB_PASSWORD y ADMIN_*
-docker compose up -d --build
-docker compose exec app php artisan admin:create   # una sola vez
-```
+1. Conecta el repositorio y elige PHP 8.5.
+2. Adjunta una base **Laravel MySQL 8.4** o **Serverless Postgres** y define
+   `DB_CONNECTION=mysql|pgsql`.
+3. Adjunta un bucket privado con **disk name** `receipts`.
+4. Build: `composer install --no-dev`, `npm ci`, `npm run build`, `php artisan optimize`.
+   Deploy: `php artisan migrate --force`.
+5. Activa el **Scheduler** y ejecuta una vez `php artisan admin:create` desde **Commands**.
 
-La `APP_KEY` se genera y persiste sola en el volumen, y las migraciones corren en cada
-arranque. App en `http://localhost:8080`. Variantes PostgreSQL y SQLite en
-`docker-compose.pgsql.yml` / `docker-compose.sqlite.yml`; despliegue con Dokploy/Traefik en
+Guía completa, variables y health checks:
+[`docs/06-despliegue-laravel-cloud.md`](docs/06-despliegue-laravel-cloud.md).
+
+### 2 · Dokploy (VPS + Docker)
+
+1. Instala Dokploy en el VPS y conecta el repo con build por **Dockerfile**.
+2. Crea una base MySQL/PostgreSQL en el mismo proyecto.
+3. Crea un bucket privado: plantilla **MinIO** de Dokploy o un S3-compatible externo.
+4. Configura `RECEIPTS_DISK_DRIVER=s3` y las variables `AWS_*`; monta
+   `/var/www/html/storage` como volumen para `APP_KEY` y logs.
+5. Tras el deploy, ejecuta una vez `php artisan admin:create` desde el terminal.
+
+Guía completa, MinIO y variables:
 [`docs/09-despliegue-dokploy.md`](docs/09-despliegue-dokploy.md).
-
-### 2 · cPanel / VPS con LAMP
-
-Sube los archivos, apunta el dominio a `public/` y desde la raíz de la app:
-
-```bash
-cp .env.example .env        # ajusta APP_URL, DB_* y ADMIN_*
-php artisan key:generate
-php artisan migrate --force
-php artisan admin:create    # crea el admin con las credenciales ADMIN_* del .env
-php artisan storage:link
-php artisan optimize
-```
-
-Detalle paso a paso (permisos, cron, dominio, problemas frecuentes) en
-[`docs/06-despliegue-cpanel.md`](docs/06-despliegue-cpanel.md).
 
 ### Actualizar
 
-```bash
-php artisan app:update      # git pull + dependencias + migraciones + limpieza de cachés
-```
+Haz push a `main`: Laravel Cloud y Dokploy reconstruyen y redespliegan. En Dokploy las
+migraciones corren en el arranque; en Cloud van en el deploy command
+(`php artisan migrate --force`).
 
 ## Desarrollo
 
@@ -119,10 +122,15 @@ vendor/bin/pint --dirty                    # formateo PHP
 > En local puede hacer falta subir `memory_limit` en `php.ini` para correr toda la suite y
 > PHPStan; en CI es ilimitado.
 
+Para probar el stack Docker en local (no es un destino de producción):
+`cp .env.docker .env && docker compose up -d --build`, y después
+`docker compose exec app php artisan admin:create`.
+
 ## Stack
 
 Laravel 13 (PHP 8.4+) · Inertia v3 · React 19 · Tailwind 4 · shadcn/ui · Wayfinder ·
-Sanctum · Scramble · Pest / Larastan / Pint. Base de datos SQLite, MySQL 8 o PostgreSQL 12+.
+Sanctum · Scramble · Pest / Larastan / Pint. Base de datos MySQL 8 o PostgreSQL 12+ en
+producción; SQLite solo para desarrollo y tests.
 
 ## Documentación
 
@@ -132,11 +140,13 @@ Sanctum · Scramble · Pest / Larastan / Pint. Base de datos SQLite, MySQL 8 o P
 
 ## Contribuir
 
-Issues y pull requests son bienvenidos. Lee **[CONTRIBUTING.md](CONTRIBUTING.md)** antes de
-empezar: explica cómo levantar el proyecto, qué comprueba `composer run ci:check` y —lo más
-útil— dónde están las reglas del repositorio, que documentan por qué las cosas son como son.
+Issues, discussions y pull requests son bienvenidos. Lee **[CONTRIBUTING.md](CONTRIBUTING.md)**
+antes de empezar: explica cómo levantar el proyecto, qué comprueba `composer run ci:check` y
+—lo más útil— dónde están las reglas del repositorio, que documentan por qué las cosas son
+como son. Al participar aceptas el **[código de conducta](CODE_OF_CONDUCT.md)**.
 
-El proyecto se desarrolla en español; la aplicación es bilingüe (ES/EN).
+El proyecto se desarrolla en español; la aplicación es bilingüe (ES/EN). Para preguntas de
+instalación o ideas abiertas usa **[Discussions](https://github.com/SuricatoAviones/spentz-trackr/discussions)**.
 
 ## Seguridad
 
@@ -145,7 +155,7 @@ El proyecto se desarrolla en español; la aplicación es bilingüe (ES/EN).
 ## Versiones
 
 Las versiones publicadas están en **[CHANGELOG.md](CHANGELOG.md)** y siguen SemVer. Si
-auto-hospedas, sitúate en un tag (`git checkout v1.2.0`) en vez de seguir `main`: sabrás qué
+auto-hospedas, sitúate en un tag (`git checkout v1.3.0`) en vez de seguir `main`: sabrás qué
 tienes y qué cambia al actualizar. Las entradas marcadas **⚠ Acción requerida** piden algo de
 tu parte.
 

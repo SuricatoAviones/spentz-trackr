@@ -8,14 +8,14 @@
 | Auth | Laravel Fortify | Login, registro, verificación de correo, 2FA, passkeys |
 | Frontend | Inertia v3 + React 19 + Tailwind 4 + shadcn/ui | SPA sobre Laravel |
 | Rutas TS | Laravel Wayfinder | Helpers tipados `@/actions` / `@/routes` (importar del módulo agrupado) |
-| Base de datos | SQLite / MySQL 8 / PostgreSQL 12+ | Driver por `.env` |
-| Almacenamiento | Disco `storage/app/public` | Comprobantes; `php artisan storage:link` |
+| Base de datos | MySQL 8 / PostgreSQL 12+ | SQLite solo en desarrollo/tests; driver por `.env` |
+| Almacenamiento | Disco privado `receipts` | Local (`storage/app/private`) o S3-compatible; solo rutas autorizadas |
 | Tasas | `https://ve.dolarapi.com/v1/dolares` | BCV + paralelo; fallback manual |
 | API | Sanctum (tokens, 90 días) + Scramble (OpenAPI) | `/api/v1` |
 | IA | Cliente HTTP propio (`app/Services/Ai`) | OpenAI-compatible, Anthropic y Gemini; clave por usuario |
 | Charts | Componentes SVG propios (`resources/js/components/tracker/*`) | Sin librería |
 | Tests | Pest + Larastan (nivel 7) + Pint | Obligatorios por cambio |
-| Despliegue | cPanel / VPS / Docker | Ver `06`, `09` |
+| Despliegue | Laravel Cloud / Dokploy | Ver `06`, `09`; comprobantes en bucket S3-compatible |
 
 ## Wiring: todo en `bootstrap/app.php`
 
@@ -173,15 +173,15 @@ histórica entre `Controllers\*` y `Controllers\Api\V1\*`.
 ### ADR-008 — Sin instalador: configuración por `.env` (revierte el instalador dual-mode)
 La app tuvo un instalador auto-hospedable (wizard `/install`, `app:install` y arranque
 headless en Docker) gobernado por `APP_INSTALL_MODE`. **Se eliminó por completo.** El
-despliegue es ahora el flujo estándar de Laravel: crear el `.env` a mano (o inyectar
-variables de entorno), `php artisan key:generate`, `php artisan migrate --force` y
-`php artisan admin:create`.
+despliegue es ahora el flujo estándar de Laravel: variables de entorno, migraciones y
+`php artisan admin:create`. Laravel Cloud inyecta `APP_KEY` y `APP_URL`; en Dokploy el
+entrypoint genera y persiste la clave.
 
 Consecuencia deliberada: **la app ya no arranca sin `APP_KEY`**. Antes el middleware
 `EnsureInstalled` la rellenaba en caliente desde `storage/app.key` para que el wizard
-funcionase sin configuración; ese middleware ya no existe. En Docker la clave la sigue
-resolviendo `docker/entrypoint.d/98-spentz-key.sh` (la persiste en `storage/app.key`,
-dentro del volumen, y la materializa en un `.env` mínimo).
+funcionase sin configuración; ese middleware ya no existe. En Dokploy
+`docker/entrypoint.d/98-spentz-key.sh` la persiste en `storage/app.key` (dentro del
+volumen) y la materializa en un `.env` mínimo.
 
 ### ADR-009 — API REST con tokens Sanctum
 Tokens de acceso personal con expiración (90 días), `throttle:api` (100/min) y
@@ -276,3 +276,16 @@ IA para toda la instancia (503 en JSON, 404 en páginas) sin borrar claves. Olla
 endpoints propios exigen `AI_ALLOW_CUSTOM_ENDPOINTS=true`: con ellos un usuario puede hacer
 que el servidor abra conexiones a cualquier URL, incluida la red interna (SSRF). El limitador
 `ai` (por usuario, por minuto y por día) protege la cuota del propio usuario y los workers.
+
+### ADR-014 — Comprobantes en almacenamiento privado local o S3-compatible
+
+`App\Support\ReceiptStorage` usa siempre el disco `receipts`. En desarrollo es local
+(`storage/app/private`); en producción puede ser cualquier bucket S3-compatible (MinIO, R2,
+AWS...) activando `RECEIPTS_DISK_DRIVER=s3` y las variables `AWS_*`. Laravel Cloud va un paso
+más allá: si el bucket se configura con **disk name** `receipts`, el framework sobrescribe ese
+disco con `LARAVEL_CLOUD_DISK_CONFIG`, sin configuración adicional.
+
+El disco es **privado por contrato**: no lleva `url` ni `serve`, y los ficheros solo salen por
+`{expenses,incomes}.receipts.show`, que comprueban la política del recurso. El bucket también
+debe crearse privado. Los destinos de producción soportados son Laravel Cloud y Dokploy;
+SQLite y el disco local quedan para desarrollo y tests.

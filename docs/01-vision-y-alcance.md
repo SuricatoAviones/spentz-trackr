@@ -7,8 +7,8 @@ venezolano, donde conviven múltiples monedas (dólar, bolívar y USDT) y tasas 
 volátiles. El objetivo central es responder de un vistazo: **¿cuánto gasté y cuánto gané
 este mes en USD y en USDT?**
 
-Es **open-source y auto-hospedable**: cada quien corre su propia instancia (cPanel, VPS o
-Docker) con su base de datos.
+Es **open-source y auto-hospedable**: cada quien corre su propia instancia en **Laravel
+Cloud** o **Dokploy** con su base de datos y su bucket de comprobantes.
 
 ## Objetivos
 
@@ -34,7 +34,7 @@ Docker) con su base de datos.
 | Saldos por cuenta | No | El origen es una etiqueta; no se calculan saldos |
 | Presupuestos | Global mensual **y** por categoría | Barras de progreso en el dashboard; sin alertas todavía |
 | Idioma | ES/EN con selector persistente | Español por defecto; preferencia por usuario, sesión y navegador |
-| Despliegue | cPanel, VPS o Docker | Configuración por `.env` + Compose |
+| Despliegue | Laravel Cloud o Dokploy | Configuración por `.env`; comprobantes en bucket S3-compatible |
 
 ## Monedas soportadas
 

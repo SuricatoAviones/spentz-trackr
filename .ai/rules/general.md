@@ -7,7 +7,7 @@ paths:
 # General
 
 ## Planificación del proyecto en docs/
-La planificación, casos de uso, modelo de datos, arquitectura y despliegue cPanel viven en docs/ (README.md es el índice). Leer docs/04-arquitectura.md antes de implementar nuevas features. Multi-usuario, solo gastos, sin saldos ni presupuestos en v1.
+La planificación, casos de uso, modelo de datos, arquitectura y despliegue (Laravel Cloud y Dokploy) viven en docs/ (README.md es el índice). Leer docs/04-arquitectura.md antes de implementar nuevas features. Multi-usuario, solo gastos, sin saldos ni presupuestos en v1.
 
 ## Wayfinder in Docker: generate types in PHP stage, skip with SKIP_WAYFINDER
 Wayfinder's Vite plugin always runs `php artisan wayfinder:generate` in buildStart and has no skip flag. The Docker build has no PHP in the node:22-alpine frontend stage, so: (1) a `wayfinder` stage (same serversideup/php image) runs `php artisan wayfinder:generate --with-form`; (2) generated `resources/js/{actions,routes,wayfinder}` are copied into the frontend stage; (3) `vite.config.ts` maps the plugin `command` to `node -e 0 --` when `SKIP_WAYFINDER=1` (set only in the frontend Docker stage). Don't try to remove the plugin or the command from the config because local `npm run dev` needs auto-regeneration.
@@ -45,8 +45,11 @@ producción. Ver `tests/Feature/ProxyTrustTest.php`.
 directo por el symlink `public/storage`, fuera del middleware de Laravel: cualquiera
 con la URL veía la factura de cualquier usuario. Todo pasa por
 `App\Support\ReceiptStorage` y solo sale por `{expenses,incomes}.receipts.show`, que
-comprueban la política. No añadir `url` ni `serve` al disco `receipts` ni volver a
-publicar `Storage::url()` en un presenter. Ver `tests/Feature/ReceiptAccessTest.php`.
+comprueban la política. El disco es local en desarrollo (`storage/app/private`) y
+S3-compatible en producción (`RECEIPTS_DISK_DRIVER=s3` + `AWS_*` en Dokploy; en Laravel
+Cloud el bucket con disk name `receipts` lo sobrescribe). El bucket debe ser privado. No
+añadir `url` ni `serve` al disco `receipts` ni volver a publicar `Storage::url()` en un
+presenter. Ver `tests/Feature/ReceiptAccessTest.php` y `tests/Feature/ReceiptStorageConfigTest.php`.
 
 **Cambiar una contraseña revoca el acceso vivo.** `App\Support\AccountAccess::revoke()`
 borra los tokens Sanctum y las filas de sesión del usuario; se llama tanto en el

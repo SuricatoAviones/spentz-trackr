@@ -47,20 +47,23 @@ Plan en `10-multilenguaje.md`.
 - [x] `tests/Unit/I18nDictionaryTest.php` obliga paridad de keys `es.json` ↔ `en.json`.
 
 ## Fase 7 — Open-source y auto-hospedaje ✅
-- [x] Soporte SQLite / MySQL / PostgreSQL.
+- [x] Soporte MySQL / PostgreSQL en producción y SQLite en desarrollo/tests.
 - [x] Configuración por `.env` estándar de Laravel (`key:generate`, `migrate`,
-      `admin:create`). Despliegue documentado en `06-despliegue-cpanel.md` (cPanel/VPS) y
-      `09-despliegue-dokploy.md` (Docker).
+      `admin:create`). Despliegue documentado en `06-despliegue-laravel-cloud.md` y
+      `09-despliegue-dokploy.md`.
+- [x] Comprobantes en un disco privado local o en un bucket S3-compatible
+      (`RECEIPTS_DISK_DRIVER`), con Laravel Cloud sobrescribiendo el disco `receipts`.
 - [x] Docker: `APP_KEY` persiste entre recreaciones de contenedor (volumen) vía
       `docker/entrypoint.d/98-spentz-key.sh`; las migraciones corren en cada arranque
       (`99-spentz-migrate.sh`).
-- [x] `app:update`: git pull + dependencias + migraciones + cachés.
+- [x] `app:update`: git pull + dependencias + migraciones + cachés (solo instalaciones
+      git manuales; Laravel Cloud y Dokploy despliegan desde Git).
 - [x] `LICENSE` MIT en la raíz.
 - [x] Presupuesto mensual global y por categoría; metas de ahorro; pagos recurrentes.
 - [x] Modo claro/oscuro configurable (Ajustes → Apariencia).
 
 ## Pendiente
-- [ ] Prueba E2E de un despliegue limpio (cPanel + Docker) en staging.
+- [ ] Prueba E2E de un despliegue limpio (Laravel Cloud + Dokploy) en staging.
 - [x] Política de versionado y tags de release (CHANGELOG.md + workflow de release).
 - [ ] Scheduler en el contenedor Docker (hoy la tasa solo se sincroniza al cargar página).
 - [ ] Presupuesto por categoría **con alertas/notificaciones**.
