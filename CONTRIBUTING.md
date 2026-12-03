@@ -82,11 +82,16 @@ lee como separador de espacio de nombres y el texto sale crudo. Siempre con punt
 **Rutas.** Tras cambiar `routes/`, corre `php artisan wayfinder:generate --with-form` e
 importa siempre desde el módulo agrupado (`@/routes/expenses`), nunca desde `@/routes`.
 
-**Base de datos.** Nada de SQL específico de un motor: se despliega sobre SQLite, MySQL y
-PostgreSQL. `YEAR()` no existe en SQLite.
+**Base de datos.** Nada de SQL específico de un motor: SQLite en desarrollo/tests y
+MySQL/PostgreSQL en producción. `YEAR()` no existe en SQLite.
 
 **Copias de seguridad.** Si añades una tabla con datos de usuario, añádela a
 `App\Support\BackupSchema`. Una copia que pierde datos en silencio es peor que no tenerla.
+
+## Issues, discusiones y PRs
+
+Usa las plantillas de issue y el checklist del PR. Para preguntas de instalación o ideas
+abiertas, usa **Discussions**. Al participar aceptas el **[código de conducta](CODE_OF_CONDUCT.md)**.
 
 ## Commits y ramas
 
