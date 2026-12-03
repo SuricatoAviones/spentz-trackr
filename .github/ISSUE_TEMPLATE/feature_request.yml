@@ -1,7 +1,7 @@
 name: Mejora
 description: Propón una funcionalidad o una mejora concreta
-title: "[Mejora]: "
-labels: ["enhancement"]
+title: '[Mejora]: '
+labels: ['enhancement']
 body:
   - type: textarea
     id: problem
