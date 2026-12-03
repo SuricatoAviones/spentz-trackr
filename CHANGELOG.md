@@ -6,14 +6,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 versionado es [SemVer](https://semver.org/lang/es/).
 
 Para una instancia auto-hospedada, **la versión es lo que te permite saber qué estás
-corriendo y qué cambia al actualizar**. `php artisan app:update` hace `git pull`: si sigues
-`main` vas al día pero sin red; si te sitúas en un tag, sabes exactamente qué tienes.
+corriendo y qué cambia al actualizar**. Laravel Cloud y Dokploy despliegan desde Git; si
+sigues `main` vas al día pero sin red, y si te sitúas en un tag sabes exactamente qué tienes.
+`php artisan app:update` queda solo para instalaciones git manuales, que ya no son un destino
+de producción soportado.
 
 ## Qué significa cada número
 
 - **MAYOR** — hay que hacer algo a mano para actualizar (una variable nueva obligatoria en
   el `.env`, un cambio que rompe la API, una migración que no se puede deshacer).
-- **MENOR** — funcionalidad nueva; actualizar es `app:update` y nada más.
+- **MENOR** — funcionalidad nueva; actualizar es un redeploy desde Git y nada más.
 - **PARCHE** — correcciones y seguridad, sin cambios de comportamiento.
 
 Cualquier entrada que exija una acción del operador va marcada con **⚠ Acción requerida**.
@@ -21,6 +23,25 @@ Cualquier entrada que exija una acción del operador va marcada con **⚠ Acció
 ## [No publicado]
 
 Nada todavía.
+
+## [1.3.0] — 2026-12-02
+
+Esta versión prepara el proyecto para producción en **Laravel Cloud** y **Dokploy**: los
+comprobantes salen del disco local y van a un bucket S3-compatible, y la documentación deja
+solo esos dos destinos.
+
+### Cambiado
+
+- **Despliegue de producción solo en Laravel Cloud o Dokploy.** La guía de cPanel se
+  reemplaza por [`docs/06-despliegue-laravel-cloud.md`](docs/06-despliegue-laravel-cloud.md);
+  Dokploy se actualiza en [`docs/09-despliegue-dokploy.md`](docs/09-despliegue-dokploy.md).
+- **Comprobantes en un bucket S3-compatible.** El disco `receipts` sigue siendo privado y
+  ahora puede usar `RECEIPTS_DISK_DRIVER=s3` (MinIO, R2, AWS...). En Laravel Cloud, el bucket
+  con disk name `receipts` lo sobrescribe automáticamente.
+
+### Añadido
+
+- Dependencia `league/flysystem-aws-s3-v3` para el almacenamiento S3-compatible.
 
 ## [1.2.0] — 2026-11-06
 
@@ -152,7 +173,8 @@ conocido al que volver.
   Pon las tuyas antes de desplegar.
 - Un administrador ya no puede quitarse el rol ni dejar la instancia sin ninguno activo.
 
-[No publicado]: https://github.com/SuricatoAviones/spentz-trackr/compare/v1.2.0...HEAD
+[No publicado]: https://github.com/SuricatoAviones/spentz-trackr/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/SuricatoAviones/spentz-trackr/releases/tag/v1.3.0
 [1.2.0]: https://github.com/SuricatoAviones/spentz-trackr/releases/tag/v1.2.0
 [1.1.0]: https://github.com/SuricatoAviones/spentz-trackr/releases/tag/v1.1.0
 [1.0.0]: https://github.com/SuricatoAviones/spentz-trackr/releases/tag/v1.0.0
